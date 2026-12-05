@@ -1,0 +1,24 @@
+=== scenario f: refund_and_settlement (simulated clock, UTC) ===
+2027-01-01 00:00  >> order order_mx8xf5ZM2iUzjK Rs 199 for an e-book, paid by card 4111 (auto capture)
+2027-01-01 00:00     webhook payment.authorized          -> 200 accepted
+2027-01-01 00:00     webhook payment.captured            -> 200 accepted
+2027-01-01 00:00     webhook order.paid                  -> 200 accepted
+2027-01-01 00:00  >> a Rs 499 subscription starts on success@mini
+2027-01-01 00:00     webhook payment.captured            -> 200 accepted
+2027-01-01 00:00     cycle 1/12 paid Rs 499.00 (Pro Monthly); next charge 2027-02-01 00:00
+2027-01-01 00:00     webhook invoice.paid                -> 200 accepted
+2027-01-01 00:00     webhook subscription.activated      -> 200 accepted
+2027-01-01 00:00     webhook subscription.charged        -> 200 accepted
+2027-01-01 00:00  >> advance the clock 1 day
+2027-01-02 00:00  >> partial refund of Rs 50 on pay_O6cSOG3Rpp2d9K
+2027-01-02 00:00     refund Rs 50.00 on pay_O6cSOG3Rpp2d9K (partial)
+2027-01-02 00:00     webhook refund.processed            -> 200 accepted
+2027-01-02 00:00  >> advance the clock 2 days
+2027-01-03 00:00     settlement setl_UGcHhuXoF2fn9m on 2027-01-03 00:00: gross Rs 698.00 - fee Rs 13.96 - GST on fee Rs 2.51 - refunds Rs 50.00 = Rs 631.53
+2027-01-03 00:00     webhook settlement.processed        -> 200 accepted
+2027-01-04 00:00  >> payment pay_O6cSOG3Rpp2d9K: status captured, refund_status partial
+
+Settlements
+  settlement | gross | fee | GST on fee | refunds | paid out | utr
+  setl_UGcHhuXoF2fn9m | Rs 698.00 | Rs 13.96 | Rs 2.51 | Rs 50.00 | Rs 631.53 | SIMUTR7YXAS9EW62
+
