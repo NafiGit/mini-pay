@@ -1,0 +1,31 @@
+=== scenario e: coupon_half_two_cycles (simulated clock, UTC) ===
+2027-01-01 00:00  >> offer offer_VYkvAFvtZBrwHz: 50% off for 2 cycles
+2027-01-01 00:00     webhook payment.captured            -> 200 accepted
+2027-01-01 00:00     cycle 1/12 paid Rs 249.50 (Pro Monthly); next charge 2027-02-01 00:00
+2027-01-01 00:00     webhook invoice.paid                -> 200 accepted
+2027-01-01 00:00     webhook subscription.activated      -> 200 accepted
+2027-01-01 00:00     webhook subscription.charged        -> 200 accepted
+2027-01-01 00:00  >> advance the clock 62 days
+2027-01-03 00:00     settlement setl_U7acqUITe8kJkl on 2027-01-03 00:00: gross Rs 249.50 - fee Rs 4.99 - GST on fee Rs 0.90 - refunds Rs 0.00 = Rs 243.61
+2027-01-03 00:00     webhook settlement.processed        -> 200 accepted
+2027-01-31 00:00     pre-debit notice: Rs 249.50 will be debited on 2027-02-01 00:00
+2027-02-01 00:00     webhook payment.captured            -> 200 accepted
+2027-02-01 00:00     cycle 2/12 paid Rs 249.50 (Pro Monthly); next charge 2027-03-01 00:00
+2027-02-01 00:00     webhook invoice.paid                -> 200 accepted
+2027-02-01 00:00     webhook subscription.charged        -> 200 accepted
+2027-02-03 00:00     settlement setl_xcSKYRTSmsFODH on 2027-02-03 00:00: gross Rs 249.50 - fee Rs 4.99 - GST on fee Rs 0.90 - refunds Rs 0.00 = Rs 243.61
+2027-02-03 00:00     webhook settlement.processed        -> 200 accepted
+2027-02-28 00:00     pre-debit notice: Rs 499.00 will be debited on 2027-03-01 00:00
+2027-03-01 00:00     webhook payment.captured            -> 200 accepted
+2027-03-01 00:00     cycle 3/12 paid Rs 499.00 (Pro Monthly); next charge 2027-04-01 00:00
+2027-03-01 00:00     webhook invoice.paid                -> 200 accepted
+2027-03-01 00:00     webhook subscription.charged        -> 200 accepted
+2027-03-03 00:00     settlement setl_ddPRnFBkf2Yd84 on 2027-03-03 00:00: gross Rs 499.00 - fee Rs 9.98 - GST on fee Rs 1.80 - refunds Rs 0.00 = Rs 487.22
+2027-03-03 00:00     webhook settlement.processed        -> 200 accepted
+
+Invoices
+  invoice | status | period | amount | of which GST | discount
+  inv_VsTfFHBawt7Fki | paid | 2027-01-01 to 2027-02-01 | Rs 249.50 | Rs 38.06 | Rs 249.50
+  inv_0wMY2X1MlcGJwx | paid | 2027-02-01 to 2027-03-01 | Rs 249.50 | Rs 38.06 | Rs 249.50
+  inv_kSYFtFLMNHmKvM | paid | 2027-03-01 to 2027-04-01 | Rs 499.00 | Rs 76.12 | Rs 0.00
+
