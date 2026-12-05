@@ -1,0 +1,15 @@
+=== scenario c: webhook_replay_rejected (simulated clock, UTC) ===
+2027-01-01 00:00     webhook payment.captured            -> 200 accepted
+2027-01-01 00:00     cycle 1/12 paid Rs 499.00 (Pro Monthly); next charge 2027-02-01 00:00
+2027-01-01 00:00     webhook invoice.paid                -> 200 accepted
+2027-01-01 00:00     webhook subscription.activated      -> 200 accepted
+2027-01-01 00:00     webhook subscription.charged        -> 200 accepted
+2027-01-01 00:00  >> captured one real delivery: evt_QopMn5CwFPAu4d, X-MiniPay-Signature 90ded1261d65a7d4...
+2027-01-01 00:00  >> attacker replays the exact same request
+2027-01-01 00:00     webhook subscription.charged        -> 200 rejected: duplicate event id (replay), not processed again
+2027-01-01 00:00  >> attacker changes the amount in the body and keeps the old signature
+2027-01-01 00:00     webhook ?                           -> 400 rejected: bad signature
+2027-01-01 00:00  >> attacker signs a forged body with a guessed secret
+2027-01-01 00:00     webhook ?                           -> 400 rejected: bad signature
+2027-01-04 00:00  >> 3 days later the receiver restarts and forgets its seen ids; the same request is replayed
+2027-01-04 00:00     webhook subscription.charged        -> 400 rejected: stale event (older than the replay window)
