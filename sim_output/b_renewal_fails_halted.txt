@@ -1,0 +1,44 @@
+=== scenario b: renewal_fails_halted (simulated clock, UTC) ===
+2027-01-01 00:00  >> create subscription: Pro Monthly Rs 499, starts now; customer approves low_balance@mini (balance Rs 600.00)
+2027-01-01 00:00     webhook payment.captured            -> 200 accepted
+2027-01-01 00:00     cycle 1/12 paid Rs 499.00 (Pro Monthly); next charge 2027-02-01 00:00
+2027-01-01 00:00     webhook invoice.paid                -> 200 accepted
+2027-01-01 00:00     webhook subscription.activated      -> 200 accepted
+2027-01-01 00:00     webhook subscription.charged        -> 200 accepted
+2027-01-01 00:00  >> advance the clock 40 days
+2027-01-03 00:00     settlement setl_7k0CyPz4OhZQfB on 2027-01-03 00:00: gross Rs 499.00 - fee Rs 9.98 - GST on fee Rs 1.80 - refunds Rs 0.00 = Rs 487.22
+2027-01-03 00:00     webhook settlement.processed        -> 200 accepted
+2027-01-31 00:00     pre-debit notice: Rs 499.00 will be debited on 2027-02-01 00:00
+2027-02-01 00:00     payment pay_AbCcrzMNLTPIzD failed: insufficient_funds
+2027-02-01 00:00     webhook payment.failed              -> 200 accepted
+2027-02-01 00:00     attempt 1 failed (insufficient_funds): pending, next try 2027-02-02 00:00
+2027-02-01 00:00     webhook subscription.pending        -> 200 accepted
+2027-02-02 00:00     payment pay_G3OvhQT6eYssyG failed: insufficient_funds
+2027-02-02 00:00     webhook payment.failed              -> 200 accepted
+2027-02-02 00:00     attempt 2 failed (insufficient_funds): pending, next try 2027-02-03 00:00
+2027-02-02 00:00     webhook subscription.pending        -> 200 accepted
+2027-02-03 00:00     payment pay_TnVmiVOLiQWDjP failed: insufficient_funds
+2027-02-03 00:00     webhook payment.failed              -> 200 accepted
+2027-02-03 00:00     attempt 3 failed (insufficient_funds): pending, next try 2027-02-04 00:00
+2027-02-03 00:00     webhook subscription.pending        -> 200 accepted
+2027-02-04 00:00     payment pay_nk7EF0Q0UCDLu9 failed: insufficient_funds
+2027-02-04 00:00     webhook payment.failed              -> 200 accepted
+2027-02-04 00:00     attempt 4 failed (insufficient_funds): halted
+2027-02-04 00:00     webhook subscription.halted         -> 200 accepted
+2027-02-10 00:00  >> status=halted paid_count=1
+
+Payments
+  payment | at | amount | status | error
+  pay_YNN1hkatfsJMA9 | 2027-01-01 00:00 | Rs 499.00 | captured | 
+  pay_AbCcrzMNLTPIzD | 2027-02-01 00:00 | Rs 499.00 | failed | insufficient_funds
+  pay_G3OvhQT6eYssyG | 2027-02-02 00:00 | Rs 499.00 | failed | insufficient_funds
+  pay_TnVmiVOLiQWDjP | 2027-02-03 00:00 | Rs 499.00 | failed | insufficient_funds
+  pay_nk7EF0Q0UCDLu9 | 2027-02-04 00:00 | Rs 499.00 | failed | insufficient_funds
+
+2027-02-10 00:00  >> customer tops up and pays the open invoice from the hosted page
+2027-02-10 00:00     webhook payment.captured            -> 200 accepted
+2027-02-10 00:00     cycle 2/12 paid Rs 499.00 (Pro Monthly); next charge 2027-03-01 00:00
+2027-02-10 00:00     webhook invoice.paid                -> 200 accepted
+2027-02-10 00:00     webhook subscription.activated      -> 200 accepted
+2027-02-10 00:00     webhook subscription.charged        -> 200 accepted
+2027-02-10 00:00  >> status=active
