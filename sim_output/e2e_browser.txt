@@ -1,0 +1,14 @@
+PASS  merchant page loads with TEST MODE banner
+PASS  Buy opens the widget modal with its own TEST MODE banner
+PASS  Luhn valid non-test card refused in the browser
+PASS  declined test card shows the decline and keeps the modal open
+PASS  test card 4111 pays, handler posts to /demo/verify, page shows Paid
+PASS  UPI tab shows a simulated QR for the mandate
+PASS  Simulate scan & pay approves the mandate: subscription authenticated, webhook received
+PASS  skip ahead 8 days: trial converts to active, subscription.charged webhook received
+PASS  netbanking Failure button fails the payment
+PASS  netbanking Success button pays the order
+PASS  closing the modal calls modal.ondismiss
+PASS  hosted /checkout/{sub_id} page opens the widget by itself
+PASS  dashboard renders tables
+PASS  no JavaScript errors on any page: none
