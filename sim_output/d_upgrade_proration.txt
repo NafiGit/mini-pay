@@ -1,0 +1,38 @@
+=== scenario d: upgrade_proration (simulated clock, UTC) ===
+2027-01-01 00:00     webhook payment.captured            -> 200 accepted
+2027-01-01 00:00     cycle 1/12 paid Rs 499.00 (Pro Monthly); next charge 2027-02-01 00:00
+2027-01-01 00:00     webhook invoice.paid                -> 200 accepted
+2027-01-01 00:00     webhook subscription.activated      -> 200 accepted
+2027-01-01 00:00     webhook subscription.charged        -> 200 accepted
+2027-01-01 00:00  >> advance the clock 10 days
+2027-01-03 00:00     settlement setl_yvt3xZCGQGDBdT on 2027-01-03 00:00: gross Rs 499.00 - fee Rs 9.98 - GST on fee Rs 1.80 - refunds Rs 0.00 = Rs 487.22
+2027-01-03 00:00     webhook settlement.processed        -> 200 accepted
+2027-01-11 00:00  >> upgrade to Pro Plus Monthly Rs 999, schedule_change_at=now
+2027-01-11 00:00     webhook payment.captured            -> 200 accepted
+2027-01-11 00:00     webhook invoice.paid                -> 200 accepted
+2027-01-11 00:00     plan changed to Pro Plus Monthly: credit Rs 338.03, charged Rs 660.97; next charge 2027-02-11 00:00
+2027-01-11 00:00     webhook subscription.updated        -> 200 accepted
+   proration: {"days_in_cycle": 31, "change_day": 11, "days_unused": 21, "credit": 33803, "new_amount": 99900, "net": 66097}
+
+Upgrade invoice line items
+  line | amount
+  Pro Plus Monthly | Rs 999.00
+  Credit: 21 unused days of Pro Monthly | Rs -338.03
+  Total charged now (GST inclusive) | Rs 660.97
+  of which GST at 18% | Rs 100.83
+
+2027-01-11 00:00  >> advance the clock 31 days
+2027-01-13 00:00     settlement setl_XasdoubJbvnwGL on 2027-01-13 00:00: gross Rs 660.97 - fee Rs 13.22 - GST on fee Rs 2.38 - refunds Rs 0.00 = Rs 645.37
+2027-01-13 00:00     webhook settlement.processed        -> 200 accepted
+2027-02-10 00:00     pre-debit notice: Rs 999.00 will be debited on 2027-02-11 00:00
+2027-02-11 00:00     webhook payment.captured            -> 200 accepted
+2027-02-11 00:00     cycle 2/12 paid Rs 999.00 (Pro Plus Monthly); next charge 2027-03-11 00:00
+2027-02-11 00:00     webhook invoice.paid                -> 200 accepted
+2027-02-11 00:00     webhook subscription.charged        -> 200 accepted
+
+Invoices
+  invoice | status | period | amount | of which GST | discount
+  inv_LgWYTcYeMxnLef | paid | 2027-01-01 to 2027-02-01 | Rs 499.00 | Rs 76.12 | Rs 0.00
+  inv_8BVq1uHsKK9x92 | paid | 2027-01-11 to 2027-02-11 | Rs 660.97 | Rs 100.83 | Rs 0.00
+  inv_aGcQN5Kh4U74SN | paid | 2027-02-11 to 2027-03-11 | Rs 999.00 | Rs 152.39 | Rs 0.00
+
