@@ -1,0 +1,175 @@
+# demo_curl.sh run against https://mini-pay-blogllm.vercel.app on 2026-12-05 15:14 IST
+== 1. no key: refused
+{
+  "error": {
+    "code": "BAD_REQUEST_ERROR",
+    "description": "Authentication failed: send key id and secret as HTTP basic auth",
+    "field": null
+  }
+}
+== 2. a live key: refused, mini-pay is test mode only
+{
+  "error": {
+    "code": "BAD_REQUEST_ERROR",
+    "description": "Live mode is disabled: mini-pay is test mode only",
+    "field": null
+  }
+}
+== 3. create a plan: Rs 499 every month (amounts are in paise)
+{
+  "id": "plan_NBOUFJp4gTrMaT",
+  "entity": "plan",
+  "period": "monthly",
+  "interval": 1,
+  "item": {
+    "name": "Pro Monthly",
+    "amount": 49900,
+    "currency": "INR",
+    "description": ""
+  },
+  "notes": {},
+  "created_at": 1798761600
+}
+== 4. create a customer
+cust_vCuobkzH7lItjb
+== 5. subscription with a 7 day free trial (start_at = now + 7 days)
+{
+  "id": "sub_rulcqaN9DBxY4F",
+  "entity": "subscription",
+  "plan_id": "plan_NBOUFJp4gTrMaT",
+  "customer_id": "cust_vCuobkzH7lItjb",
+  "status": "created",
+  "quantity": 1,
+  "total_count": 12,
+  "paid_count": 0,
+  "remaining_count": 12,
+  "start_at": 1799366400,
+  "expire_by": null,
+  "charge_at": null,
+  "current_start": null,
+  "current_end": null,
+  "ended_at": null,
+  "cancel_at_cycle_end": false,
+  "offer_id": null,
+  "offer_cycles_left": 0,
+  "pending_update": null,
+  "mandate_id": null,
+  "failed_attempts": 0,
+  "first_failed_at": null,
+  "retry_at": null,
+  "auth_attempts": 0,
+  "notes": {},
+  "created_at": 1798761600,
+  "short_url": "/checkout/sub_rulcqaN9DBxY4F"
+}
+== 6. what the checkout widget sees for this subscription
+{
+  "test_mode": true,
+  "target": {
+    "subscription_id": "sub_rulcqaN9DBxY4F"
+  },
+  "banks": {
+    "MINI_TEST": "Mini Test Bank",
+    "MINI_COOP": "Mini Co-operative Bank",
+    "MINI_DOWN": "Mini Bank (always down)"
+  },
+  "test_cards": [
+    "4111111111111111",
+    "5555555555554444",
+    "4000000000000002",
+    "4000000000009995"
+  ],
+  "test_vpas": [
+    "success@mini",
+    "failure@mini",
+    "low_balance@mini"
+  ],
+  "amount": 500,
+  "status": "created",
+  "label": "Pro Monthly",
+  "plan_amount": 49900,
+  "period": "monthly",
+  "start_at": 1799366400,
+  "start_at_utc": "2027-01-08 00:00",
+  "mandate_max": 1500000,
+  "trial": true
+}
+== 7. widget: a real looking card is refused in test mode
+{
+  "error": {
+    "code": "BAD_REQUEST_ERROR",
+    "description": "Test mode: use a test card",
+    "field": "card"
+  }
+}
+== 8. widget: approve the UPI AutoPay mandate with success@mini
+{
+  "minipay_payment_id": "pay_VHRFWh3Hkq4z1j",
+  "minipay_subscription_id": "sub_rulcqaN9DBxY4F",
+  "minipay_signature": "0094c07976aac0a9e0a72365a1c24ee4d5f30c95ae37029a91ea5022cbbaed8c"
+}
+== 9. merchant backend verifies the signature (payment_id|subscription_id)
+{
+  "verified": true,
+  "status": "paid"
+}
+== 10. subscription is authenticated, first charge at start_at
+{'status': 'authenticated', 'charge_at': 1799366400, 'paid_count': 0, 'remaining_count': 12}
+== 11. move the simulated clock 8 days: pre-debit notice, then the first charge
+{
+  "now": 1799452800,
+  "now_utc": "2027-01-09 00:00"
+}
+{'status': 'active', 'charge_at': 1802044800, 'paid_count': 1, 'remaining_count': 11}
+== 12. invoices for the subscription
+inv_PbxceWd43IX1fn paid 49900 GST 7612
+== 13. one time order, paid by test card, manual capture
+{
+  "minipay_payment_id": "pay_O1zXaiFpGwsnXp",
+  "minipay_order_id": "order_Pkwz1gtkda2aU8",
+  "minipay_signature": "d4ea30cbdb74d2e247b5ed9b79386fe35ea92ac772a13c6b183ae1281a4ea779"
+}
+authorized
+captured
+== 14. partial refund Rs 50
+{
+  "id": "rfnd_3JOeP9ko0cBTW4",
+  "entity": "refund",
+  "payment_id": "pay_O1zXaiFpGwsnXp",
+  "amount": 5000,
+  "currency": "INR",
+  "status": "processed",
+  "speed_processed": "normal",
+  "settlement_id": null,
+  "notes": {},
+  "created_at": 1799452800
+}
+== 15. declined test card
+{
+  "error": {
+    "code": "PAYMENT_FAILED",
+    "description": "Payment declined by the issuer (simulated)",
+    "field": "pay_gHUTlVBJEdjcvB"
+  }
+}
+== 16. payment link
+plink_GJyJf3B48B8riw created /pl/plink_GJyJf3B48B8riw
+== 17. three days later: settlements
+setl_W9XzLitbQUbPee gross 500 fees 10 tax 2 refunds 500 paid out 0
+setl_GVz38RjSbplrGp gross 49900 fees 998 tax 180 refunds 5000 paid out 43710
+setl_x9wTRv0puIffDT gross 19900 fees 398 tax 72 refunds 0 paid out 19430
+== 18. webhook deliveries (last 8)
+subscription.charged delivered ['2027-01-08 00:00 -> 200']
+payment.authorized delivered ['2027-01-09 00:00 -> 200']
+payment.captured delivered ['2027-01-09 00:00 -> 200']
+order.paid delivered ['2027-01-09 00:00 -> 200']
+refund.processed delivered ['2027-01-09 00:00 -> 200']
+payment.failed delivered ['2027-01-09 00:00 -> 200']
+settlement.processed delivered ['2027-01-10 00:00 -> 200']
+settlement.processed delivered ['2027-01-11 00:00 -> 200']
+== 19. what the merchant's receiver did with them (last 5)
+200 order.paid accepted
+200 refund.processed accepted
+200 payment.failed accepted
+200 settlement.processed accepted
+200 settlement.processed accepted
