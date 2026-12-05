@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mini-pay dashboard (test mode)</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 13px/1.4 system-ui, sans-serif; background: #07080c; color: #e8e8ee; }
+  .test { background: #FFD60A; color: #07080c; font-weight: 800; text-align: center; padding: 8px; letter-spacing: .08em; }
+  main { max-width: 1200px; margin: 16px auto; padding: 0 16px; }
+  h1 { color: #FFD60A; font-size: 20px; } h2 { font-size: 15px; margin: 20px 0 6px; color: #FFD60A; }
+  .wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; background: #12141b; }
+  th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid #2a2d38; white-space: nowrap; }
+  th { color: #9aa0ad; font-weight: 600; }
+  .s-active, .s-paid, .s-captured, .s-delivered, .s-processed { color: #4ade80; }
+  .s-pending, .s-retrying, .s-issued, .s-authorized, .s-authenticated { color: #FFD60A; }
+  .s-halted, .s-failed, .s-cancelled, .s-expired { color: #f87171; }
+</style>
+</head>
+<body>
+<div class="test">TEST MODE: simulated data only</div>
+<main>
+  <h1>mini-pay dashboard <span id="now" style="font-size:13px;color:#9aa0ad"></span></h1>
+  <div id="tables"></div>
+</main>
+<script>
+  function rs(p) { return p === null || p === undefined ? "" : "Rs " + (p / 100).toFixed(2); }
+  function t(ts) { return ts ? new Date(ts * 1000).toISOString().slice(0, 16).replace("T", " ") : ""; }
+  function esc(v) { return String(v === null || v === undefined ? "" : v).replace(/[&<>]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]; }); }
+  var TABLES = {
+    subscriptions: [["id"], ["status", "s"], ["paid_count"], ["total_count"], ["remaining_count"], ["current_end", t], ["charge_at", t], ["retry_at", t]],
+    invoices: [["id"], ["subscription_id"], ["status", "s"], ["amount", rs], ["tax_amount", rs], ["discount", rs], ["billing_start", t], ["billing_end", t]],
+    payments: [["id"], ["status", "s"], ["method"], ["amount", rs], ["amount_refunded", rs], ["order_id"], ["subscription_id"], ["error_code"]],
+    settlements: [["id"], ["gross", rs], ["fees", rs], ["tax", rs], ["refunds", rs], ["amount", rs], ["utr"], ["created_at", t]],
+    webhooks: [["event"], ["status", "s"], ["url"], ["event_id"], ["attempts", function (a) { return a.join(", "); }]],
+    log: [["at"], ["text"]]
+  };
+  function draw(d) {
+    document.getElementById("now").textContent = "simulated now " + d.now_utc + " UTC";
+    var html = "";
+    for (var name in TABLES) {
+      var cols = TABLES[name], rows = d[name].slice().reverse();
+      html += "<h2>" + name + " (" + rows.length + ")</h2><div class='wrap'><table><tr>" +
+        cols.map(function (c) { return "<th>" + c[0] + "</th>"; }).join("") + "</tr>";
+      rows.forEach(function (r) {
+        html += "<tr>" + cols.map(function (c) {
+          var v = r[c[0]];
+          if (c[1] === "s") return "<td class='s-" + esc(v) + "'>" + esc(v) + "</td>";
+          return "<td>" + esc(typeof c[1] === "function" ? c[1](v) : v) + "</td>";
+        }).join("") + "</tr>";
+      });
+      html += "</table></div>";
+    }
+    document.getElementById("tables").innerHTML = html;
+  }
+  function load() { fetch("/dashboard/data").then(function (r) { return r.json(); }).then(draw); }
+  load(); setInterval(load, 3000);
+</script>
+</body>
+</html>
