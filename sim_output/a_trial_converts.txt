@@ -1,0 +1,33 @@
+=== scenario a: trial_converts (simulated clock, UTC) ===
+2027-01-01 00:00  >> create subscription: Pro Monthly Rs 499, 12 cycles, start_at = now + 7 days (free trial)
+2027-01-01 00:00  >> sub_BsEYRVrv10O3bl status=created; customer opens /checkout/sub_BsEYRVrv10O3bl and approves UPI AutoPay on success@mini
+2027-01-01 00:00     webhook payment.captured            -> 200 accepted
+2027-01-01 00:00     refund Rs 5.00 on pay_t9YS70jMWk6OJt (full)
+2027-01-01 00:00     webhook refund.processed            -> 200 accepted
+2027-01-01 00:00     mandate approved (upi); free until 2027-01-08 00:00
+2027-01-01 00:00     webhook subscription.authenticated  -> 200 accepted
+2027-01-01 00:00  >> authorisation payment pay_t9YS70jMWk6OJt: Rs 5.00, status refunded
+2027-01-01 00:00  >> advance the clock 7 days
+2027-01-03 00:00     settlement setl_00OYWvGVaGlS3W on 2027-01-03 00:00: gross Rs 5.00 - fee Rs 0.10 - GST on fee Rs 0.02 - refunds Rs 5.00 = Rs 0.00 (Rs 0.12 carried to the next one)
+2027-01-03 00:00     webhook settlement.processed        -> 200 accepted
+2027-01-07 00:00     pre-debit notice: Rs 499.00 will be debited on 2027-01-08 00:00
+2027-01-08 00:00     webhook payment.captured            -> 200 accepted
+2027-01-08 00:00     cycle 1/12 paid Rs 499.00 (Pro Monthly); next charge 2027-02-08 00:00
+2027-01-08 00:00     webhook invoice.paid                -> 200 accepted
+2027-01-08 00:00     webhook subscription.activated      -> 200 accepted
+2027-01-08 00:00     webhook subscription.charged        -> 200 accepted
+2027-01-08 00:00  >> advance the clock 31 days
+2027-01-10 00:00     settlement setl_29cneUlsvFlOLF on 2027-01-10 00:00: gross Rs 499.00 - fee Rs 9.98 - GST on fee Rs 1.80 - refunds Rs 0.00 - carried Rs 0.12 = Rs 487.10
+2027-01-10 00:00     webhook settlement.processed        -> 200 accepted
+2027-02-07 00:00     pre-debit notice: Rs 499.00 will be debited on 2027-02-08 00:00
+2027-02-08 00:00     webhook payment.captured            -> 200 accepted
+2027-02-08 00:00     cycle 2/12 paid Rs 499.00 (Pro Monthly); next charge 2027-03-08 00:00
+2027-02-08 00:00     webhook invoice.paid                -> 200 accepted
+2027-02-08 00:00     webhook subscription.charged        -> 200 accepted
+2027-02-08 00:00  >> status=active paid_count=2 remaining_count=10
+
+Invoices
+  invoice | status | period | amount | of which GST | discount
+  inv_X78WOwNHmawadN | paid | 2027-01-08 to 2027-02-08 | Rs 499.00 | Rs 76.12 | Rs 0.00
+  inv_nL5siESfyc6uUi | paid | 2027-02-08 to 2027-03-08 | Rs 499.00 | Rs 76.12 | Rs 0.00
+
