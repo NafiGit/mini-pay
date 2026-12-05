@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo shop on mini-pay (test mode)</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: #07080c; color: #e8e8ee; }
+  .test { background: #FFD60A; color: #07080c; font-weight: 800; text-align: center; padding: 8px; letter-spacing: .08em; }
+  main { max-width: 900px; margin: 24px auto; padding: 0 16px; }
+  h1 { color: #FFD60A; font-size: 24px; margin: 8px 0 16px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+  .card { background: #12141b; border: 1px solid #2a2d38; border-radius: 10px; padding: 18px; }
+  .card h2 { margin: 0 0 6px; font-size: 18px; }
+  .price { color: #FFD60A; font-size: 22px; font-weight: 700; }
+  button { padding: 10px 16px; border: 0; border-radius: 6px; background: #FFD60A; color: #07080c; font-weight: 700; cursor: pointer; margin-top: 10px; }
+  button.ghost { background: #2a2d38; color: #e8e8ee; }
+  .status { margin-top: 12px; min-height: 22px; font-weight: 600; }
+  .paid { color: #4ade80; }
+  pre { background: #0d0f14; border: 1px solid #2a2d38; border-radius: 8px; padding: 10px; font-size: 12px; max-height: 260px; overflow: auto; white-space: pre-wrap; }
+  .muted { color: #9aa0ad; font-size: 13px; }
+  a { color: #FFD60A; }
+</style>
+</head>
+<body>
+<div class="test">TEST MODE: a pretend shop on a pretend gateway. No real money moves.</div>
+<main>
+  <h1>Demo shop</h1>
+  <div class="grid">
+    <div class="card">
+      <h2>E-book: How Payments Work</h2>
+      <div class="price">Rs 199</div>
+      <div class="muted">One time payment: order, checkout widget, signature check on the server.</div>
+      <button id="buy">Buy e-book Rs 199</button>
+      <div class="status" id="buy-status"></div>
+    </div>
+    <div class="card">
+      <h2>Pro membership</h2>
+      <div class="price">7 days free, then Rs 499/mo</div>
+      <div class="muted">Subscription with a mandate. The trial is a future start_at.</div>
+      <button id="trial">Start 7-day free trial</button>
+      <button class="ghost" id="skip">Skip ahead 8 days</button>
+      <div class="status" id="trial-status"></div>
+    </div>
+  </div>
+  <h2 style="margin-top:24px;font-size:18px">Webhooks received by this shop (/demo/webhook)</h2>
+  <pre id="log">none yet</pre>
+  <p class="muted">The <a href="/dashboard">dashboard</a> shows every subscription, invoice and payment.</p>
+</main>
+<script src="/static/checkout.js"></script>
+<script>
+  function post(path, body) {
+    return fetch(path, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body || {}) }).then(function (r) { return r.json(); });
+  }
+  var subId = null;
+
+  // (a) one time purchase
+  document.getElementById("buy").onclick = function () {
+    post("/demo/create_order").then(function (o) {   // the server creates the order with its secret key
+      new MiniPay({
+        key: o.key_id, order_id: o.order_id, name: "Demo shop", description: "E-book: How Payments Work",
+        prefill: { email: "customer@example.com" },
+        handler: function (resp) {                     // never trust this alone: verify on the server
+          post("/demo/verify", resp).then(function (v) {
+            var el = document.getElementById("buy-status");
+            el.className = "status " + (v.verified ? "paid" : "");
+            el.textContent = v.verified ? "Paid. Signature verified for " + resp.minipay_payment_id : "Signature check FAILED";
+          });
+        },
+        modal: { ondismiss: function () { document.getElementById("buy-status").textContent = "Checkout closed"; } }
+      }).open();
+    });
+  };
+
+  // (b) free trial subscription
+  function showSub() {
+    if (!subId) return;
+    fetch("/demo/state?subscription_id=" + subId).then(function (r) { return r.json(); }).then(function (s) {
+      document.getElementById("trial-status").innerHTML = '<span class="paid">Subscription ' + s.status + "</span><br>" +
+        "Trial ends " + s.trial_ends_utc + " UTC. Next charge " + (s.charge_at_utc || "none") +
+        " UTC.<br>Paid cycles " + s.paid_count + "/" + s.total_count + ". Simulated now " + s.now_utc + " UTC.";
+    });
+  }
+  document.getElementById("trial").onclick = function () {
+    post("/demo/start_trial").then(function (t) {
+      subId = t.subscription_id;
+      new MiniPay({
+        key: t.key_id, subscription_id: t.subscription_id, name: "Demo shop Pro",
+        handler: function (resp) {
+          post("/demo/verify", resp).then(function (v) {
+            if (!v.verified) { document.getElementById("trial-status").textContent = "Signature check FAILED"; return; }
+            showSub();
+          });
+        }
+      }).open();
+    });
+  };
+  document.getElementById("skip").onclick = function () {
+    post("/demo/advance", { days: 8 }).then(function () { showSub(); loadLog(); });
+  };
+
+  function loadLog() {
+    fetch("/demo/webhook_log").then(function (r) { return r.json(); }).then(function (d) {
+      document.getElementById("log").textContent = d.log.length ? d.log.slice(-14).map(function (x) {
+        return x.status + "  " + (x.event || "-") + "  " + x.reason + "  " + (x.event_id || "");
+      }).join("\n") : "none yet";
+    });
+  }
+  setInterval(loadLog, 1500);
+  loadLog();
+</script>
+</body>
+</html>
