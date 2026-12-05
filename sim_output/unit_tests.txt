@@ -1,0 +1,42 @@
+test_gst_inclusive_split (test_minipay.TestBasics.test_gst_inclusive_split) ... ok
+test_ids_are_prefixed_and_random (test_minipay.TestBasics.test_ids_are_prefixed_and_random) ... ok
+test_plan_rules (test_minipay.TestBasics.test_plan_rules) ... ok
+test_auth_and_live_mode (test_minipay.TestHttp.test_auth_and_live_mode) ... ok
+test_sim_advance_endpoint (test_minipay.TestHttp.test_sim_advance_endpoint) ... ok
+test_upi_qr_and_trial_via_widget_api (test_minipay.TestHttp.test_upi_qr_and_trial_via_widget_api) ... ok
+test_widget_order_flow_and_demo_verify (test_minipay.TestHttp.test_widget_order_flow_and_demo_verify) ... ok
+test_addon_on_next_invoice_only (test_minipay.TestMoney.test_addon_on_next_invoice_only) ... ok
+test_change_at_cycle_end (test_minipay.TestMoney.test_change_at_cycle_end) ... ok
+test_coupon_half_off_for_two_cycles (test_minipay.TestMoney.test_coupon_half_off_for_two_cycles) ... ok
+test_failed_payment_marks_order_attempted (test_minipay.TestMoney.test_failed_payment_marks_order_attempted) ... ok
+test_only_test_cards_and_no_full_number_stored (test_minipay.TestMoney.test_only_test_cards_and_no_full_number_stored) ... ok
+test_order_auto_and_manual_capture (test_minipay.TestMoney.test_order_auto_and_manual_capture) ... ok
+test_payment_link_paid_and_expired (test_minipay.TestMoney.test_payment_link_paid_and_expired) ... ok
+test_proration_matches_razorpay_docs_example (test_minipay.TestMoney.test_proration_matches_razorpay_docs_example) ... ok
+test_refund_partial_then_full (test_minipay.TestMoney.test_refund_partial_then_full) ... ok
+test_settlement_t_plus_n_minus_fee_and_refunds (test_minipay.TestMoney.test_settlement_t_plus_n_minus_fee_and_refunds) ... ok
+test_upgrade_not_applied_if_charge_fails (test_minipay.TestMoney.test_upgrade_not_applied_if_charge_fails) ... ok
+test_upgrade_now_charges_difference (test_minipay.TestMoney.test_upgrade_now_charges_difference) ... ok
+test_cancel_at_cycle_end_not_allowed_before_a_cycle (test_minipay.TestStates.test_cancel_at_cycle_end_not_allowed_before_a_cycle) ... ok
+test_cancel_now_and_at_cycle_end (test_minipay.TestStates.test_cancel_now_and_at_cycle_end) ... ok
+test_completed_after_total_count (test_minipay.TestStates.test_completed_after_total_count) ... ok
+test_debit_over_afa_limit_needs_customer (test_minipay.TestStates.test_debit_over_afa_limit_needs_customer) ... ok
+test_expired_when_not_authorised_in_time (test_minipay.TestStates.test_expired_when_not_authorised_in_time) ... ok
+test_failed_first_payment_stays_created (test_minipay.TestStates.test_failed_first_payment_stays_created) ... ok
+test_halted_back_to_active_when_customer_pays (test_minipay.TestStates.test_halted_back_to_active_when_customer_pays) ... ok
+test_immediate_start_goes_active (test_minipay.TestStates.test_immediate_start_goes_active) ... ok
+test_pause_and_resume (test_minipay.TestStates.test_pause_and_resume) ... ok
+test_pause_rules (test_minipay.TestStates.test_pause_rules) ... ok
+test_pending_recovers_on_retry (test_minipay.TestStates.test_pending_recovers_on_retry) ... ok
+test_pre_debit_notice_at_least_24h_before_every_auto_debit (test_minipay.TestStates.test_pre_debit_notice_at_least_24h_before_every_auto_debit) ... ok
+test_retries_then_halted (test_minipay.TestStates.test_retries_then_halted) ... ok
+test_trial_authenticated_then_active (test_minipay.TestStates.test_trial_authenticated_then_active) ... ok
+test_checkout_signatures (test_minipay.TestWebhooks.test_checkout_signatures) ... ok
+test_delivery_retries_with_backoff_then_disables (test_minipay.TestWebhooks.test_delivery_retries_with_backoff_then_disables) ... ok
+test_receiver_good_bad_replay_stale (test_minipay.TestWebhooks.test_receiver_good_bad_replay_stale) ... ok
+test_signature_and_event_id_header (test_minipay.TestWebhooks.test_signature_and_event_id_header) ... ok
+
+----------------------------------------------------------------------
+Ran 37 tests in 0.245s
+
+OK
