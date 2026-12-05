@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mini-pay hosted checkout (test mode)</title>
+<style>
+  body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: #07080c; color: #e8e8ee; }
+  .test { background: #FFD60A; color: #07080c; font-weight: 800; text-align: center; padding: 8px; letter-spacing: .08em; }
+  main { max-width: 560px; margin: 40px auto; padding: 0 16px; }
+  h1 { color: #FFD60A; font-size: 22px; }
+  .card { background: #12141b; border: 1px solid #2a2d38; border-radius: 10px; padding: 16px; }
+  button { padding: 10px 16px; border: 0; border-radius: 6px; background: #FFD60A; color: #07080c; font-weight: 700; cursor: pointer; }
+  .muted { color: #9aa0ad; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="test">TEST MODE: simulated network, no real money</div>
+<main>
+  <h1>Hosted checkout</h1>
+  <div class="card" id="info">Loading...</div>
+  <p><button id="open">Open checkout</button></p>
+  <p class="muted">This is the page a subscription's short_url or a payment link points to.
+  It loads the same widget a merchant would embed.</p>
+</main>
+<script src="/static/checkout.js"></script>
+<script>
+  var parts = location.pathname.split("/"), id = parts[2];
+  var opts = { key: "", name: "mini-pay demo merchant",
+    handler: function (r) {
+      document.getElementById("info").innerHTML = "<b>Done.</b><br>payment: " + r.minipay_payment_id +
+        "<br>signature: " + r.minipay_signature.slice(0, 16) + "...";
+    } };
+  opts[parts[1] === "pl" ? "payment_link_id" : "subscription_id"] = id;
+  fetch("/demo/key").then(function (r) { return r.json(); }).then(function (k) {
+    opts.key = k.key_id;
+    var q = new URLSearchParams({ key_id: k.key_id }); q.set(parts[1] === "pl" ? "payment_link_id" : "subscription_id", id);
+    return fetch("/checkout/api/session?" + q).then(function (r) { return r.json(); });
+  }).then(function (s) {
+    var el = document.getElementById("info");
+    if (s.error) { el.textContent = s.error.description; return; }
+    el.innerHTML = "<b>" + s.label + "</b><br>Status: " + s.status + "<br>Due now: Rs " + (s.amount / 100).toFixed(2) +
+      (s.trial ? "<br>Free trial until " + s.start_at_utc + " UTC" : "");
+    new MiniPay(opts).open();
+  });
+  document.getElementById("open").onclick = function () { new MiniPay(opts).open(); };
+</script>
+</body>
+</html>
